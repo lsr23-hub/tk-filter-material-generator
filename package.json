@@ -1,0 +1,39 @@
+{
+  "name": "tiktok-keyboard-overlay-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "抖音/TikTok 爆款悬浮键盘透明通道视频素材生成工具",
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,VITE \"node server/index.mjs\" \"vite\"",
+    "dev:vite": "vite",
+    "dev:server": "node server/index.mjs",
+    "build": "vite build",
+    "start": "node server/index.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ffmpeg-static": "^5.2.0",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^4.7.0",
+    "concurrently": "^9.2.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "ffmpeg-static"
+    ]
+  }
+}
