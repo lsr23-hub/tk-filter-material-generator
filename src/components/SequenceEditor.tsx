@@ -154,6 +154,7 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
 }) => {
   const [nameInput, setNameInput] = useState('');
   const [includeOkOnGen, setIncludeOkOnGen] = useState(true);
+  const [isSequenceCollapsed, setIsSequenceCollapsed] = useState(false);
   const [isEditingText, setIsEditingText] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [isDraggingOut, setIsDraggingOut] = useState(false);
@@ -364,7 +365,16 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
         className={`card-block ${isDraggingOut ? 'card-deleting' : ''}`}
       >
         <div className="card-block-header">
-          <span>按键序列</span>
+          <button
+            type="button"
+            className="card-collapse-trigger"
+            aria-expanded={!isSequenceCollapsed}
+            title={isSequenceCollapsed ? '展开按键序列' : '收起按键序列'}
+            onClick={() => setIsSequenceCollapsed((prev) => !prev)}
+          >
+            <span>按键序列</span>
+            <ChevronRight size={14} className={`chevron-icon ${!isSequenceCollapsed ? 'expanded' : ''}`} />
+          </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {hasErrors ? (
               <span className="status-chip error">
@@ -381,14 +391,23 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
               title={showTextMode ? '返回模块模式' : '文本模式'}
               aria-label={showTextMode ? '返回模块模式' : '文本模式'}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setIsEditingText((prev) => !prev)}
+              onClick={() => {
+                if (isSequenceCollapsed) {
+                  setIsSequenceCollapsed(false);
+                  setIsEditingText(true);
+                } else {
+                  setIsEditingText((prev) => !prev);
+                }
+              }}
             >
               <Type size={14} />
             </button>
           </div>
         </div>
 
-        {showTextMode ? (
+        {!isSequenceCollapsed && (
+          <>
+            {showTextMode ? (
           <>
             <div className="bookend-textmode-row">
               <BookendPauseBlock label="片头" value={leadPauseSec} onChange={onLeadPauseChange} />
@@ -608,6 +627,8 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
               <div key={`${err.index}-${i}`}>• {err.message}</div>
             ))}
           </div>
+        )}
+          </>
         )}
       </div>
 

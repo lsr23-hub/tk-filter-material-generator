@@ -593,6 +593,31 @@ textarea {
   color: var(--text-primary);
 }
 
+.card-collapse-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.card-collapse-trigger .chevron-icon {
+  color: var(--text-secondary);
+  transition: transform 0.15s, color 0.15s;
+}
+
+.card-collapse-trigger:hover .chevron-icon {
+  color: var(--text-primary);
+}
+
+.card-collapse-trigger .chevron-icon.expanded {
+  transform: rotate(90deg);
+}
+
 .style-top-bar {
   display: flex;
   align-items: center;
