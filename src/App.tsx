@@ -1,17 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Calendar, Film, Keyboard } from 'lucide-react';
+import { Calendar, Film, Gauge, Keyboard } from 'lucide-react';
 import type { ExportFileEntry, StudioTab } from './components/ControlPanel.tsx';
 import { BirthdayWorkspace } from './modules/birthday/BirthdayWorkspace.tsx';
 import { KeyboardWorkspace } from './modules/keyboard/KeyboardWorkspace.tsx';
+import { ProgressWorkspace } from './modules/progress/ProgressWorkspace.tsx';
 
-type ActiveModuleId = 'keyboard' | 'birthday';
+type ActiveModuleId = 'keyboard' | 'birthday' | 'progress';
 
 const MODULE_STORAGE_KEY = 'tiktok-studio:active-module:v1';
 
 function loadSavedModule(): ActiveModuleId {
   try {
     const raw = localStorage.getItem(MODULE_STORAGE_KEY);
-    if (raw === 'birthday' || raw === 'keyboard') return raw;
+    if (raw === 'birthday' || raw === 'keyboard' || raw === 'progress') return raw;
   } catch {
     // ignore
   }
@@ -22,6 +23,7 @@ export const App: React.FC = () => {
   const [activeModule, setActiveModule] = useState<ActiveModuleId>(() => loadSavedModule());
   const [keyboardTab, setKeyboardTab] = useState<StudioTab>('sequence');
   const [birthdayTab, setBirthdayTab] = useState<StudioTab>('sequence');
+  const [progressTab, setProgressTab] = useState<StudioTab>('sequence');
 
   const [serverOnline, setServerOnline] = useState<boolean>(false);
   const [recentExports, setRecentExports] = useState<ExportFileEntry[]>([]);
@@ -63,8 +65,10 @@ export const App: React.FC = () => {
   const handleHeaderExportClick = () => {
     if (activeModule === 'keyboard') {
       setKeyboardTab('export');
-    } else {
+    } else if (activeModule === 'birthday') {
       setBirthdayTab('export');
+    } else {
+      setProgressTab('export');
     }
   };
 
@@ -93,6 +97,14 @@ export const App: React.FC = () => {
             <Calendar size={14} />
             <span>生日选择</span>
           </button>
+          <button
+            type="button"
+            className={`module-switcher-btn ${activeModule === 'progress' ? 'active' : ''}`}
+            onClick={() => setActiveModule('progress')}
+          >
+            <Gauge size={14} />
+            <span>进度条</span>
+          </button>
         </nav>
 
         <div className="header-status-group">
@@ -118,10 +130,18 @@ export const App: React.FC = () => {
           recentExports={recentExports}
           onRefreshServerStatus={refreshServerStatus}
         />
-      ) : (
+      ) : activeModule === 'birthday' ? (
         <BirthdayWorkspace
           activeTab={birthdayTab}
           onTabChange={setBirthdayTab}
+          serverOnline={serverOnline}
+          recentExports={recentExports}
+          onRefreshServerStatus={refreshServerStatus}
+        />
+      ) : (
+        <ProgressWorkspace
+          activeTab={progressTab}
+          onTabChange={setProgressTab}
           serverOnline={serverOnline}
           recentExports={recentExports}
           onRefreshServerStatus={refreshServerStatus}
