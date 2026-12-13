@@ -12,7 +12,8 @@ import {
   Sparkles,
   Square,
   Trash2,
-  Type
+  Type,
+  Wand2
 } from 'lucide-react';
 import {
   eventsToDsl,
@@ -23,6 +24,7 @@ import {
   removeEventAtIndex,
   removeLastToken,
   reorderTimelineEvents,
+  sanitizeNameLetters,
   smartAddPause
 } from '../core/sequenceDsl.ts';
 import type { DslParseResult, TimelineEvent } from '../core/types.ts';
@@ -45,6 +47,7 @@ interface SequenceEditorProps {
   onToggleRecording: () => void;
   onTogglePickKey: () => void;
   onAppendToken: (token: string) => void;
+  onGenerateFromName: (name: string, includeOk: boolean) => void;
 }
 
 const KeycapAIcon: React.FC = () => (
@@ -146,8 +149,11 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
   onDefaultKeyDurationChange,
   onToggleRecording,
   onTogglePickKey,
-  onAppendToken
+  onAppendToken,
+  onGenerateFromName
 }) => {
+  const [nameInput, setNameInput] = useState('');
+  const [includeOkOnGen, setIncludeOkOnGen] = useState(true);
   const [isEditingText, setIsEditingText] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [isDraggingOut, setIsDraggingOut] = useState(false);
@@ -271,9 +277,64 @@ export const SequenceEditor: React.FC<SequenceEditorProps> = ({
   }, [dragIndex, deleteDraggedBlock, clearDragState]);
 
   const draggingBlock = dragIndex !== null ? middleEvents[dragIndex] : null;
+  const sanitizedLetters = sanitizeNameLetters(nameInput);
 
   return (
     <div className="tab-pane">
+      {/* Quick name sequence generator */}
+      <div className="card-block">
+        <div className="card-block-header">
+          <span>快速生成</span>
+          {sanitizedLetters.length > 0 && (
+            <span className="status-chip ok">
+              将输入：{sanitizedLetters}
+              {includeOkOnGen ? ' → OK' : ''}
+            </span>
+          )}
+        </div>
+
+        <input
+          type="text"
+          className="field-input"
+          value={nameInput}
+          onChange={(e) => setNameInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && sanitizedLetters.length > 0 && !busyRecording) {
+              e.preventDefault();
+              onGenerateFromName(nameInput, includeOkOnGen);
+            }
+          }}
+          placeholder="输入英文姓名，如 ALEX / EMMA / LUCY..."
+          spellCheck={false}
+        />
+
+        {nameInput.trim().length > 0 && sanitizedLetters.length === 0 && (
+          <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+            悬浮键盘仅支持英文字母 A–Z
+          </div>
+        )}
+
+        <div className="editor-actions-row">
+          <label className={`pill-toggle ${includeOkOnGen ? 'active' : ''}`}>
+            <input
+              type="checkbox"
+              checked={includeOkOnGen}
+              onChange={(e) => setIncludeOkOnGen(e.target.checked)}
+            />
+            <span>末尾加 OK</span>
+          </label>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busyRecording || sanitizedLetters.length === 0}
+            onClick={() => onGenerateFromName(nameInput, includeOkOnGen)}
+          >
+            <Wand2 size={13} /> 一键生成序列
+          </button>
+        </div>
+      </div>
+
       {/* Compact single-line recording bar */}
       <div className={`mode-banner ${busyRecording ? 'recording' : ''}`}>
         <div style={{ fontWeight: 700, fontSize: 13, display: 'flex', alignItems: 'center', gap: 7 }}>

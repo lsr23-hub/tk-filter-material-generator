@@ -380,3 +380,34 @@ export function removeEventAtIndex(events: TimelineEvent[], index: number): Time
   if (index < 0 || index >= events.length) return events;
   return [...events.slice(0, index), ...events.slice(index + 1)];
 }
+
+export function sanitizeNameLetters(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z]/g, '');
+}
+
+export interface GenerateKeyboardNameSequenceParams {
+  name: string;
+  keyDuration: number;
+  includeOk?: boolean;
+  pauseBeforeOkSec?: number;
+}
+
+/**
+ * Generates a keyboard typing DSL sequence from an English name (letters A-Z),
+ * optionally pausing briefly and clicking OK at the end.
+ */
+export function generateKeyboardNameSequence(params: GenerateKeyboardNameSequenceParams): string {
+  const { name, keyDuration, includeOk = true, pauseBeforeOkSec = 0.35 } = params;
+  const letters = sanitizeNameLetters(name);
+  if (!letters) return '';
+
+  const safeDur = formatSeconds(clampDuration(keyDuration, 0.45));
+  const tokens = Array.from(letters, (ch) => `${ch}${safeDur}`);
+
+  if (includeOk) {
+    const safePause = formatSeconds(Math.max(0.05, roundTime(pauseBeforeOkSec)));
+    tokens.push(`pause${safePause}`, `OK${safeDur}`);
+  }
+
+  return tokens.join(';');
+}

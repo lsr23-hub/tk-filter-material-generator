@@ -20,7 +20,8 @@ import {
   composeFullTimeline,
   EXAMPLE_SEQUENCE,
   formatKeyTokenName,
-  formatSeconds
+  formatSeconds,
+  generateKeyboardNameSequence
 } from '../../core/sequenceDsl.ts';
 import type {
   ExportFormat,
@@ -414,6 +415,21 @@ export const KeyboardWorkspace: React.FC<KeyboardWorkspaceProps> = ({
     }
   };
 
+  const handleGenerateFromName = (name: string, includeOk: boolean) => {
+    const generated = generateKeyboardNameSequence({
+      name,
+      keyDuration: defaultKeyDuration,
+      includeOk,
+      pauseBeforeOkSec: 0.35
+    });
+    if (!generated) return;
+    setIsPlaying(false);
+    setIsPickingKey(false);
+    setManualInputText(null);
+    setSequenceText(generated);
+    setCurrentTime(0);
+  };
+
   const handleStartExport = async () => {
     if (isExporting) return;
     setIsPlaying(false);
@@ -580,6 +596,7 @@ export const KeyboardWorkspace: React.FC<KeyboardWorkspaceProps> = ({
                 setIsPickingKey((p) => !p);
               }}
               onAppendToken={appendSequenceToken}
+              onGenerateFromName={handleGenerateFromName}
             />
           ) : (
             <ControlPanel
