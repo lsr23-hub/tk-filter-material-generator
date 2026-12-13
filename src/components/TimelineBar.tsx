@@ -4,8 +4,19 @@ import { FRAME_FPS } from '../core/renderer.ts';
 import { formatTimecode } from '../core/sequenceDsl.ts';
 import type { TimelineEvent } from '../core/types.ts';
 
+export interface TimelineBarItem {
+  id: string;
+  kind: 'action' | 'pause';
+  label: string;
+  title: string;
+  startTime: number;
+  duration: number;
+  endTime: number;
+}
+
 interface TimelineBarProps {
-  events: TimelineEvent[];
+  events?: TimelineEvent[];
+  items?: TimelineBarItem[];
   totalDuration: number;
   currentTime: number;
   isPlaying: boolean;
@@ -17,7 +28,8 @@ interface TimelineBarProps {
 }
 
 export const TimelineBar: React.FC<TimelineBarProps> = ({
-  events,
+  events = [],
+  items,
   totalDuration,
   currentTime,
   isPlaying,
@@ -27,6 +39,17 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
   onSeek,
   onToggleLoop
 }) => {
+  const renderedItems: TimelineBarItem[] =
+    items ??
+    events.map((ev) => ({
+      id: ev.id,
+      kind: ev.type === 'key' ? 'action' : 'pause',
+      label: ev.type === 'key' ? (ev.keyId === 'BACK' ? '⌫' : String(ev.keyId ?? '')) : '',
+      title: `${ev.type === 'key' ? ev.keyId : '停顿'} · ${ev.duration}s`,
+      startTime: ev.startTime,
+      duration: ev.duration,
+      endTime: ev.endTime
+    }));
   const trackRef = useRef<HTMLDivElement | null>(null);
   const safeTotal = Math.max(0.5, totalDuration);
 
@@ -99,22 +122,23 @@ export const TimelineBar: React.FC<TimelineBarProps> = ({
         title="点击或拖拽时间轴跳转"
       >
         <div className="timeline-segments">
-          {events.length === 0 ? (
+          {renderedItems.length === 0 ? (
             <div className="timeline-seg pause" style={{ width: '100%' }}>
               暂无序列
             </div>
           ) : (
-            events.map((ev) => {
-              const widthPct = (ev.duration / safeTotal) * 100;
-              const isActive = currentTime >= ev.startTime && currentTime < ev.endTime;
+            renderedItems.map((item) => {
+              const widthPct = (item.duration / safeTotal) * 100;
+              const isActive = currentTime >= item.startTime && currentTime < item.endTime;
+              const segClass = item.kind === 'action' ? 'key' : 'pause';
               return (
                 <div
-                  key={ev.id}
-                  className={`timeline-seg ${ev.type} ${isActive ? 'active' : ''}`}
+                  key={item.id}
+                  className={`timeline-seg ${segClass} ${isActive ? 'active' : ''}`}
                   style={{ width: `${widthPct}%` }}
-                  title={`${ev.type === 'key' ? ev.keyId : '停顿'} · ${ev.duration}s`}
+                  title={item.title}
                 >
-                  {ev.type === 'key' ? (ev.keyId === 'BACK' ? '⌫' : ev.keyId) : ''}
+                  {item.label}
                 </div>
               );
             })

@@ -76,12 +76,56 @@ textarea {
 .studio-header {
   height: 52px;
   flex-shrink: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
   padding: 0 20px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.module-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+}
+
+.module-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.module-switcher-btn:hover {
+  color: var(--text-primary);
+}
+
+.module-switcher-btn.active {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.header-status-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .brand-group {
@@ -112,12 +156,6 @@ textarea {
   color: var(--text-secondary);
   padding-left: 10px;
   border-left: 1px solid var(--border-subtle);
-}
-
-.header-status-group {
-  display: flex;
-  align-items: center;
-  gap: 10px;
 }
 
 .pill-badge {
@@ -683,6 +721,125 @@ textarea {
   background: rgba(245, 158, 11, 0.14);
   border-color: rgba(245, 158, 11, 0.45);
   color: #fde68a;
+}
+
+.seq-block.kind-plus {
+  background: rgba(229, 91, 77, 0.2);
+  border-color: rgba(229, 91, 77, 0.52);
+  color: #ffe4e2;
+}
+
+.seq-block.kind-minus {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.48);
+  color: #fde68a;
+}
+
+.quick-gen-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.date-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+}
+
+.date-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.date-field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.auto-date-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.auto-date-toggle input {
+  accent-color: var(--cyan);
+  cursor: pointer;
+  margin: 0;
+}
+
+.auto-date-toggle.active {
+  color: var(--cyan);
+}
+
+.reroll-date-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.reroll-date-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.date-selects-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-select {
+  padding: 5px 7px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.date-select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.kbd-drag-handle.ok-handle {
+  border-color: rgba(229, 91, 77, 0.55);
+  color: #fecaca;
+}
+
+@media (max-width: 980px) {
+  .studio-header {
+    height: auto;
+    padding: 8px 14px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .header-status-group {
+    justify-content: center;
+  }
+  .quick-gen-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .seq-block.kind-pause {

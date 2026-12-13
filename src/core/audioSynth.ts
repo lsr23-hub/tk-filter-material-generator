@@ -33,6 +33,29 @@ function getKeyVariant(keyId: KeyId | undefined): 'ok' | 'back' | 'letter' {
 }
 
 /**
+ * Maps a birthday action token ('M+' | 'M-' | 'D+' | 'D-' | 'Y+' | 'Y-' | 'OK')
+ * to a deterministic KeyId for procedural DSP click synthesis.
+ */
+export function mapBirthdayActionToKeyId(action?: string): KeyId {
+  switch (action) {
+    case 'OK':
+      return 'OK';
+    case 'M+':
+      return 'C';
+    case 'D+':
+      return 'E';
+    case 'Y+':
+      return 'G';
+    case 'M-':
+    case 'D-':
+    case 'Y-':
+      return 'BACK';
+    default:
+      return 'B';
+  }
+}
+
+/**
  * Deterministic procedural DSP generator producing a mono float32 click sample buffer at 48kHz.
  * Used by BOTH Web Audio preview and offline WAV export so preview matches export 1:1.
  */
@@ -124,11 +147,10 @@ export function synthesizeKeySfxSamples(
 }
 
 /**
- * Renders the full timeline audio track as a 48kHz 16-bit stereo WAV Uint8Array.
- * Used when exporting MOV/MP4 with audio.
+ * Renders a generic stereo 16-bit 48kHz WAV Uint8Array from arbitrary timed SFX triggers.
  */
-export function renderTimelineWav(
-  events: TimelineEvent[],
+function renderActionTimelineWav(
+  triggers: Array<{ startTime: number; keyId?: KeyId }>,
   totalDurationSec: number,
   sfx: SfxConfig
 ): Uint8Array {
@@ -138,11 +160,10 @@ export function renderTimelineWav(
   const mix = new Float32Array(totalSamples);
 
   if (sfx.enabled && sfx.volume > 0.001) {
-    for (const ev of events) {
-      if (ev.type !== 'key') continue;
-      const startSample = Math.round(ev.startTime * sampleRate);
+    for (const trig of triggers) {
+      const startSample = Math.round(trig.startTime * sampleRate);
       if (startSample < 0 || startSample >= totalSamples) continue;
-      const click = synthesizeKeySfxSamples(sfx.presetId, ev.keyId, sampleRate);
+      const click = synthesizeKeySfxSamples(sfx.presetId, trig.keyId, sampleRate);
       for (let i = 0; i < click.length; i++) {
         const idx = startSample + i;
         if (idx >= totalSamples) break;
@@ -180,6 +201,35 @@ export function renderTimelineWav(
   }
 
   return new Uint8Array(buffer);
+}
+
+/**
+ * Renders the full timeline audio track as a 48kHz 16-bit stereo WAV Uint8Array.
+ * Used when exporting MOV/MP4 with audio.
+ */
+export function renderTimelineWav(
+  events: TimelineEvent[],
+  totalDurationSec: number,
+  sfx: SfxConfig
+): Uint8Array {
+  const triggers = events
+    .filter((ev) => ev.type === 'key')
+    .map((ev) => ({ startTime: ev.startTime, keyId: ev.keyId }));
+  return renderActionTimelineWav(triggers, totalDurationSec, sfx);
+}
+
+/**
+ * Renders the birthday timeline audio track as a 48kHz 16-bit stereo WAV Uint8Array.
+ */
+export function renderBirthdayTimelineWav(
+  events: Array<{ type: 'action' | 'pause'; action?: string; startTime: number }>,
+  totalDurationSec: number,
+  sfx: SfxConfig
+): Uint8Array {
+  const triggers = events
+    .filter((ev) => ev.type === 'action')
+    .map((ev) => ({ startTime: ev.startTime, keyId: mapBirthdayActionToKeyId(ev.action) }));
+  return renderActionTimelineWav(triggers, totalDurationSec, sfx);
 }
 
 function writeAscii(view: DataView, offset: number, str: string): void {
@@ -226,6 +276,10 @@ class LiveSfxPlayer {
     source.connect(gain);
     gain.connect(ctx.destination);
     source.start();
+  }
+
+  playBirthdayAction(presetId: SfxPresetId, volume: number, action: string): void {
+    this.playKey(presetId, volume, mapBirthdayActionToKeyId(action));
   }
 }
 

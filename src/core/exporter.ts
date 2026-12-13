@@ -34,16 +34,30 @@ export interface RunExportParams {
   onProgress?: (p: ExportProgress) => void;
 }
 
+export interface RunCustomExportParams {
+  renderFrameAtTime: (
+    ctx: CanvasRenderingContext2D,
+    timeSec: number,
+    backdrop: 'transparent' | 'green' | 'black',
+    totalDuration: number
+  ) => void;
+  wavBytes: Uint8Array | null;
+  totalDuration: number;
+  format: ExportFormat;
+  filename: string;
+  signal?: AbortSignal;
+  onProgress?: (p: ExportProgress) => void;
+}
+
 /**
  * Streams rendered 1080x1920 RGBA frames + optional 48kHz WAV audio over WebSocket
  * to the local Node + FFmpeg server for lossless, frame-accurate video export.
  */
-export async function runVideoExport(params: RunExportParams): Promise<ExportResult> {
+export async function runCustomVideoExport(params: RunCustomExportParams): Promise<ExportResult> {
   const {
-    style,
-    events,
+    renderFrameAtTime,
+    wavBytes,
     totalDuration,
-    sfx,
     format,
     filename,
     signal,
@@ -52,7 +66,6 @@ export async function runVideoExport(params: RunExportParams): Promise<ExportRes
 
   const safeDuration = Math.max(0.5, totalDuration);
   const totalFrames = Math.max(1, Math.ceil(safeDuration * FRAME_FPS));
-  const hasAudio = sfx.enabled && sfx.volume > 0.001 && events.some((e) => e.type === 'key');
 
   onProgress?.({
     phase: 'preparing',
@@ -61,8 +74,6 @@ export async function runVideoExport(params: RunExportParams): Promise<ExportRes
     percent: 0,
     etaSec: 0
   });
-
-  const wavBytes = hasAudio ? renderTimelineWav(events, safeDuration, sfx) : null;
 
   const canvas = document.createElement('canvas');
   canvas.width = FRAME_WIDTH;
@@ -136,10 +147,7 @@ export async function runVideoExport(params: RunExportParams): Promise<ExportRes
       }
 
       const timeSec = currentFrame / FRAME_FPS;
-      renderFrame(ctx, style, events, timeSec, {
-        backdrop,
-        totalDuration: safeDuration
-      });
+      renderFrameAtTime(ctx, timeSec, backdrop, safeDuration);
 
       const imageData = ctx.getImageData(0, 0, FRAME_WIDTH, FRAME_HEIGHT);
       ws.send(imageData.data.buffer);
@@ -250,5 +258,30 @@ export async function runVideoExport(params: RunExportParams): Promise<ExportRes
         fail(new Error('导出连接意外断开'));
       }
     };
+  });
+}
+
+/**
+ * Keyboard-specific convenience wrapper around runCustomVideoExport.
+ */
+export async function runVideoExport(params: RunExportParams): Promise<ExportResult> {
+  const { style, events, totalDuration, sfx, format, filename, signal, onProgress } = params;
+  const safeDuration = Math.max(0.5, totalDuration);
+  const hasAudio = sfx.enabled && sfx.volume > 0.001 && events.some((e) => e.type === 'key');
+  const wavBytes = hasAudio ? renderTimelineWav(events, safeDuration, sfx) : null;
+
+  return runCustomVideoExport({
+    renderFrameAtTime: (ctx, timeSec, backdrop, duration) => {
+      renderFrame(ctx, style, events, timeSec, {
+        backdrop,
+        totalDuration: duration
+      });
+    },
+    wavBytes,
+    totalDuration: safeDuration,
+    format,
+    filename,
+    signal,
+    onProgress
   });
 }
