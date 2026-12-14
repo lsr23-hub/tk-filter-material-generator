@@ -75,6 +75,10 @@ app.post('/api/open-output', (_req, res) => {
     execFile('explorer.exe', [OUTPUT_DIR], () => {
       // explorer.exe often exits with 1 even when opening the folder successfully
     });
+  } else if (process.platform === 'darwin') {
+    execFile('open', [OUTPUT_DIR], () => {});
+  } else {
+    execFile('xdg-open', [OUTPUT_DIR], () => {});
   }
   res.json({ ok: true, outputDir: OUTPUT_DIR });
 });
@@ -392,6 +396,18 @@ const SHOULD_OPEN = process.argv.includes('--open');
 function openBrowser(url) {
   if (process.platform === 'win32') {
     const child = spawn('cmd.exe', ['/c', 'start', '', url], {
+      detached: true,
+      stdio: 'ignore'
+    });
+    child.unref();
+  } else if (process.platform === 'darwin') {
+    const child = spawn('open', [url], {
+      detached: true,
+      stdio: 'ignore'
+    });
+    child.unref();
+  } else {
+    const child = spawn('xdg-open', [url], {
       detached: true,
       stdio: 'ignore'
     });
