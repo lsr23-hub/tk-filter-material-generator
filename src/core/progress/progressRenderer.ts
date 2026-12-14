@@ -1,3 +1,10 @@
+import {
+  drawCandyCaneStripes,
+  drawChristmasOrnament,
+  drawFourPointSparkle,
+  drawSnowCap,
+  drawSnowflake
+} from '../christmasDecor.ts';
 import { FONT_OPTIONS, FRAME_HEIGHT, FRAME_WIDTH } from '../renderer.ts';
 import { getTickPercent } from './progressDsl.ts';
 import type {
@@ -61,6 +68,7 @@ export const DEFAULT_PROGRESS_STYLE_CONFIG: ProgressStyleConfig = {
   tubeBgOpacity: 0.08,
   fillMode: 'solid',
   fillColor: '#FE2C55',
+  christmasVariant: 'candy-cane',
   gradientPresetId: 'heat',
   gradientStartColor: '#22C55E',
   gradientMidColor: '#FACC15',
@@ -375,6 +383,8 @@ export function renderProgressFrame(
   const { tubeRect, railTopY, railBottomY, shaftWidth, bulbRadius, centerX } = geometry;
   const railSpan = Math.max(10, railBottomY - railTopY);
   const tipY = railBottomY - (state.currentPercent / 100) * railSpan;
+  const isChristmas = style.fillMode === 'christmas';
+  const christmasVariant = style.christmasVariant ?? 'candy-cane';
 
   // 1. Subtle dark backing inside the capsule for readability
   if (style.tubeBgOpacity > 0.005) {
@@ -388,6 +398,11 @@ export function renderProgressFrame(
   // 2. Inner filling shaft + circular bulb head (clipped inside capsule)
   const borderHalf = (style.borderWidth * style.scale) / 2;
   const innerInset = Math.max(2, borderHalf + 1);
+  const pulseWave =
+    style.endPulse && state.justLandedProgress > 0
+      ? Math.sin(state.justLandedProgress * Math.PI)
+      : 0;
+
   if (state.currentPercent > 0.3) {
     ctx.save();
     capsulePath(
@@ -401,7 +416,6 @@ export function renderProgressFrame(
     ctx.clip();
 
     const fillStyle = createFillBrush(ctx, style, railBottomY, railTopY);
-    ctx.fillStyle = fillStyle;
 
     // Draw shaft from bottom cap up to tipY (or slightly below railBottomY so it rounds nicely)
     const shaftBottom = railBottomY + shaftWidth * 0.45;
@@ -409,21 +423,62 @@ export function renderProgressFrame(
     const shaftH = Math.max(shaftWidth, shaftBottom - shaftTop);
     const shaftR = shaftWidth / 2;
 
-    capsulePath(
-      ctx,
-      centerX - shaftWidth / 2,
-      shaftBottom - shaftH,
-      shaftWidth,
-      shaftH,
-      shaftR
-    );
-    ctx.fill();
+    if (isChristmas && christmasVariant === 'candy-cane') {
+      ctx.save();
+      capsulePath(
+        ctx,
+        centerX - shaftWidth / 2,
+        shaftBottom - shaftH,
+        shaftWidth,
+        shaftH,
+        shaftR
+      );
+      ctx.clip();
+      drawCandyCaneStripes(
+        ctx,
+        centerX - shaftWidth / 2,
+        shaftBottom - shaftH,
+        shaftWidth,
+        shaftH,
+        Math.max(12, shaftWidth * 0.34)
+      );
+      ctx.restore();
+    } else {
+      ctx.fillStyle = fillStyle;
+      capsulePath(
+        ctx,
+        centerX - shaftWidth / 2,
+        shaftBottom - shaftH,
+        shaftWidth,
+        shaftH,
+        shaftR
+      );
+      ctx.fill();
 
-    // Arrival pulse ring around the bulb
-    const pulseWave =
-      style.endPulse && state.justLandedProgress > 0
-        ? Math.sin(state.justLandedProgress * Math.PI)
-        : 0;
+      if (isChristmas) {
+        ctx.save();
+        capsulePath(
+          ctx,
+          centerX - shaftWidth / 2,
+          shaftBottom - shaftH,
+          shaftWidth,
+          shaftH,
+          shaftR
+        );
+        ctx.clip();
+        drawCandyCaneStripes(
+          ctx,
+          centerX - shaftWidth / 2,
+          shaftBottom - shaftH,
+          shaftWidth,
+          shaftH,
+          Math.max(12, shaftWidth * 0.32),
+          'rgba(255, 255, 255, 0.16)',
+          'rgba(255, 255, 255, 0)'
+        );
+        ctx.restore();
+      }
+    }
 
     if (style.showBulbHead) {
       const headScale = 1 + 0.16 * pulseWave;
@@ -432,17 +487,19 @@ export function renderProgressFrame(
       if (pulseWave > 0.02) {
         ctx.save();
         ctx.globalAlpha *= 0.38 * (1 - state.justLandedProgress);
-        ctx.fillStyle = fillStyle;
+        ctx.fillStyle = isChristmas ? '#FDE047' : fillStyle;
         ctx.beginPath();
         ctx.arc(centerX, tipY, bulbRadius * (1 + 0.7 * state.justLandedProgress), 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      ctx.beginPath();
-      ctx.arc(centerX, tipY, effectiveBulbR, 0, Math.PI * 2);
-      ctx.fillStyle = fillStyle;
-      ctx.fill();
+      if (!isChristmas) {
+        ctx.beginPath();
+        ctx.arc(centerX, tipY, effectiveBulbR, 0, Math.PI * 2);
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
     }
 
     ctx.restore();
@@ -458,6 +515,24 @@ export function renderProgressFrame(
   capsulePath(ctx, tubeRect.x, tubeRect.y, tubeRect.width, tubeRect.height, tubeRect.radius);
   ctx.stroke();
   ctx.restore();
+
+  // Christmas snow cap on top of capsule & 3D ornament bauble at the tip
+  if (isChristmas) {
+    drawSnowCap(
+      ctx,
+      tubeRect.x - 2 * style.scale,
+      tubeRect.y,
+      tubeRect.width + 4 * style.scale,
+      Math.max(12, tubeRect.width * 0.28),
+      tubeRect.radius,
+      style.scale
+    );
+
+    if (state.currentPercent > 0.3 && style.showBulbHead) {
+      const headScale = 1 + 0.16 * pulseWave;
+      drawChristmasOrnament(ctx, centerX, tipY, bulbRadius * 1.08 * headScale, style.scale);
+    }
+  }
 
   // 4. Left-side tick lines, image thumbnails, and text labels
   if (style.showTicks) {
@@ -475,7 +550,7 @@ export function renderProgressFrame(
       ctx.save();
       ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
       ctx.shadowBlur = 6 * style.scale;
-      ctx.strokeStyle = style.borderColor;
+      ctx.strokeStyle = isChristmas && isActive ? '#FDE047' : style.borderColor;
       ctx.lineWidth = Math.max(2.5, style.borderWidth * 0.9 * style.scale);
       ctx.lineCap = 'round';
       ctx.beginPath();
@@ -483,6 +558,26 @@ export function renderProgressFrame(
       ctx.lineTo(tick.lineEndX, tick.y);
       ctx.stroke();
       ctx.restore();
+
+      if (isChristmas && isActive) {
+        drawSnowflake(
+          ctx,
+          tick.lineEndX + 2 * style.scale,
+          tick.y - 14 * style.scale,
+          8.5 * style.scale,
+          '#FFFFFF',
+          0.95,
+          tick.index * 0.3
+        );
+        drawFourPointSparkle(
+          ctx,
+          tick.lineStartX - 6 * style.scale,
+          tick.y - 12 * style.scale,
+          7 * style.scale,
+          '#FDE047',
+          0.95
+        );
+      }
 
       let cursorRightX = tick.labelAnchorX;
       const hasImage = labelMode !== 'text' && Boolean(tick.item.imageDataUrl);
@@ -600,6 +695,13 @@ function createFillBrush(
   railBottomY: number,
   railTopY: number
 ): string | CanvasGradient {
+  if (style.fillMode === 'christmas') {
+    const grad = ctx.createLinearGradient(0, railBottomY, 0, railTopY);
+    grad.addColorStop(0, '#15803D');
+    grad.addColorStop(0.5, '#FACC15');
+    grad.addColorStop(1, '#DC2626');
+    return grad;
+  }
   if (style.fillMode !== 'gradient') {
     return style.fillColor;
   }

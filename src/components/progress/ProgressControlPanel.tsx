@@ -18,6 +18,7 @@ import {
   PURE_IMAGE_MIN_SIZE
 } from '../../core/progress/progressRenderer.ts';
 import type {
+  ProgressChristmasVariant,
   ProgressPreset,
   ProgressSfxConfig,
   ProgressSfxPresetId,
@@ -129,6 +130,18 @@ export const ProgressControlPanel: React.FC<ProgressControlPanelProps> = ({
               >
                 渐变色
               </button>
+              <button
+                type="button"
+                className={styleConfig.fillMode === 'christmas' ? 'active' : ''}
+                onClick={() =>
+                  onStyleChange({
+                    fillMode: 'christmas',
+                    christmasVariant: styleConfig.christmasVariant ?? 'candy-cane'
+                  })
+                }
+              >
+                圣诞主题
+              </button>
             </div>
           </div>
 
@@ -155,6 +168,38 @@ export const ProgressControlPanel: React.FC<ProgressControlPanelProps> = ({
                 />
               </div>
             </div>
+          ) : styleConfig.fillMode === 'christmas' ? (
+            <>
+              <div className="grid-2">
+                {(
+                  [
+                    {
+                      id: 'candy-cane',
+                      name: '拐杖糖红白斜纹',
+                      bg: 'repeating-linear-gradient(135deg, #dc2626 0px, #dc2626 8px, #fff9f2 8px, #fff9f2 16px)'
+                    },
+                    {
+                      id: 'festive-gradient',
+                      name: '松绿暖金圣诞渐变',
+                      bg: 'linear-gradient(90deg, #15803d, #facc15, #dc2626)'
+                    }
+                  ] as Array<{ id: ProgressChristmasVariant; name: string; bg: string }>
+                ).map((cv) => (
+                  <button
+                    key={cv.id}
+                    type="button"
+                    className={`compact-card ${(styleConfig.christmasVariant ?? 'candy-cane') === cv.id ? 'active' : ''}`}
+                    onClick={() => onStyleChange({ christmasVariant: cv.id })}
+                  >
+                    <div className="compact-card-title">{cv.name}</div>
+                    <div className="gradient-swatch-bar" style={{ background: cv.bg }} />
+                  </button>
+                ))}
+              </div>
+              <div style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
+                已自动启用：管顶积雪帽、圣诞红金挂球指示头、命中刻度雪花星光点缀
+              </div>
+            </>
           ) : (
             <>
               <div className="tick-mode-bar" style={{ marginBottom: 4 }}>

@@ -51,6 +51,22 @@ export const BUILT_IN_BIRTHDAY_PRESETS: BirthdayPreset[] = [
     sfx: { enabled: true, presetId: 'soft-tap', volume: 0.72 },
     initialDate: { ...DEFAULT_INITIAL_DATE },
     sequenceText: 'Y-0.35;Y-0.35;pause0.25;M+0.35;M+0.35;pause0.35;OK0.8'
+  },
+  {
+    id: 'bday-builtin-christmas',
+    name: '圣诞红绿 · 冬青圣诞帽',
+    builtIn: true,
+    style: {
+      ...DEFAULT_BIRTHDAY_STYLE_CONFIG,
+      colorThemeId: 'christmas-classic',
+      accentColor: '#C82333',
+      barBgColor: '#FFFDF7',
+      textColor: '#14532D',
+      symbolColor: '#FFFFFF'
+    },
+    sfx: { ...DEFAULT_SFX_CONFIG },
+    initialDate: { ...DEFAULT_INITIAL_DATE },
+    sequenceText: DEFAULT_BIRTHDAY_SEQUENCE
   }
 ];
 

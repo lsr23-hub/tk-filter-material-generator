@@ -67,7 +67,8 @@ const HIGHLIGHT_SWATCHES = ['#FFFDF0', '#FFFFFF', '#25F4EE', '#FE2C55', '#FACC15
 const THEME_BADGE_COLORS: Record<string, string> = {
   'tiktok-dark-glow': '#181922',
   'frost-glass': '#e2e8f0',
-  'neon-cyber': '#6d28d9'
+  'neon-cyber': '#6d28d9',
+  'christmas-festive': 'linear-gradient(135deg, #dc2626 50%, #15803d 50%)'
 };
 
 function formatFileSize(bytes: number): string {
@@ -124,7 +125,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <div className="card-block-header">
             <span>皮肤</span>
           </div>
-          <div className="grid-3">
+          <div className="grid-2" style={{ gap: 8 }}>
             {THEME_LIST.map((t) => (
               <button
                 key={t.id}
@@ -155,7 +156,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <div className="card-block-header" style={{ marginTop: 4 }}>
             <span>点击特效</span>
           </div>
-          <div className="grid-3">
+          <div className="grid-2" style={{ gap: 8 }}>
             {EFFECT_STYLE_LIST.map((ef) => (
               <button
                 key={ef.id}
@@ -365,7 +366,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             </button>
           </div>
 
-          <div className="grid-3">
+          <div className="grid-2" style={{ gap: 8 }}>
             {SFX_PRESET_LIST.map((sp) => (
               <button
                 key={sp.id}

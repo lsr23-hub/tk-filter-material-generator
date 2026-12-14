@@ -1,3 +1,4 @@
+import { drawFourPointSparkle, drawSnowCap, drawSnowflake } from './christmasDecor.ts';
 import { computeKeyEffectVisuals } from './effects.ts';
 import { QWERTY_TIKTOK_26 } from './layouts.ts';
 import { KEYBOARD_THEMES } from './themes.ts';
@@ -137,6 +138,7 @@ export function computeKeyboardGeometry(
       keys.push({
         def,
         rowIndex,
+        colIndex: idx,
         x: cursorX,
         y: rowY,
         width: w,
@@ -331,6 +333,13 @@ function drawInputBox(
   ctx.moveTo(box.x, lineY);
   ctx.lineTo(box.x + box.width, lineY);
   ctx.stroke();
+
+  if (style.themeId === 'christmas-festive') {
+    const endColor = hasActiveKey ? style.highlightColor : '#FFFFFF';
+    const endR = (hasActiveKey ? 10 : 8) * style.scale;
+    drawSnowflake(ctx, box.x - 14 * style.scale, lineY, endR, endColor, 0.92, 0.2);
+    drawSnowflake(ctx, box.x + box.width + 14 * style.scale, lineY, endR, endColor, 0.92, -0.2);
+  }
   ctx.restore();
 
   // 2. Centered floating letters with soft dark shadow + faint halo for bright-background legibility
@@ -410,7 +419,15 @@ function drawSingleKey(
   }
 
   // Key background fill
-  const [r, g, b] = theme.keyFillRgb;
+  let fillRgb = theme.keyFillRgb;
+  if (theme.festiveChristmas) {
+    if (rect.def.kind === 'ok' && theme.okKeyFillRgb) {
+      fillRgb = theme.okKeyFillRgb;
+    } else if (theme.alternateKeyFillRgb && (rect.rowIndex + (rect.colIndex ?? 0)) % 2 === 1) {
+      fillRgb = theme.alternateKeyFillRgb;
+    }
+  }
+  const [r, g, b] = fillRgb;
   const fillAlpha = active
     ? Math.min(0.96, style.keyOpacity + 0.08)
     : style.keyOpacity;
@@ -440,11 +457,18 @@ function drawSingleKey(
   // Faint idle rim
   if (!visuals && theme.keySubtleBorderAlpha > 0) {
     ctx.save();
-    ctx.strokeStyle = `rgba(255, 255, 255, ${theme.keySubtleBorderAlpha})`;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = theme.festiveChristmas
+      ? `rgba(253, 224, 71, ${theme.keySubtleBorderAlpha})`
+      : `rgba(255, 255, 255, ${theme.keySubtleBorderAlpha})`;
+    ctx.lineWidth = theme.festiveChristmas ? 1.8 : 1.5;
     roundedRectPath(ctx, rect.x + 0.75, rect.y + 0.75, rect.width - 1.5, rect.height - 1.5, Math.max(2, radius - 0.75));
     ctx.stroke();
     ctx.restore();
+  }
+
+  // Festive snow cap along the top edge of each key
+  if (theme.festiveChristmas) {
+    drawSnowCap(ctx, rect.x, rect.y, rect.width, Math.max(8, rect.height * 0.17), radius, style.scale);
   }
 
   // Active key face luminous wash + radial center bloom
@@ -511,6 +535,37 @@ function drawSingleKey(
     ctx.shadowBlur = visuals.shadowBlur * 0.45;
     roundedRectPath(ctx, bx, by, bw, bh, br);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // Festive snowflake & sparkle burst on active key press
+  if (theme.festiveChristmas && active && visuals && visuals.glowAlpha > 0.02) {
+    const burstT = Math.min(1, active.progress * 1.15);
+    const burstFade = Math.sin(Math.min(1, burstT) * Math.PI);
+    const spread = (8 + 26 * burstT) * style.scale;
+    const particles: Array<{
+      kind: 'flake' | 'sparkle';
+      px: number;
+      py: number;
+      size: number;
+      rot: number;
+    }> = [
+      { kind: 'flake', px: rect.x - spread * 0.45, py: rect.y - spread * 0.55, size: 11 * style.scale, rot: burstT * 0.8 },
+      { kind: 'sparkle', px: rect.x + rect.width + spread * 0.5, py: rect.y - spread * 0.4, size: 10 * style.scale, rot: 0 },
+      { kind: 'sparkle', px: rect.x - spread * 0.4, py: rect.y + rect.height + spread * 0.45, size: 9 * style.scale, rot: 0 },
+      { kind: 'flake', px: rect.x + rect.width + spread * 0.45, py: rect.y + rect.height + spread * 0.5, size: 10 * style.scale, rot: -burstT * 0.9 }
+    ];
+
+    ctx.save();
+    ctx.shadowColor = style.highlightColor;
+    ctx.shadowBlur = 8 * style.scale;
+    for (const pt of particles) {
+      if (pt.kind === 'flake') {
+        drawSnowflake(ctx, pt.px, pt.py, pt.size, '#FFFFFF', burstFade * 0.95, pt.rot);
+      } else {
+        drawFourPointSparkle(ctx, pt.px, pt.py, pt.size, style.highlightColor, burstFade);
+      }
+    }
     ctx.restore();
   }
 
