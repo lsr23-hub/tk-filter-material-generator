@@ -2,7 +2,9 @@ export type ProgressSpeedPreset = 'slow' | 'medium' | 'fast';
 
 export type ProgressEasingId = 'ease-out' | 'ease-in-out' | 'linear' | 'back-out';
 
-export type ProgressFillMode = 'solid' | 'gradient';
+export type ProgressFillMode = 'solid' | 'gradient' | 'christmas';
+
+export type ProgressChristmasVariant = 'candy-cane' | 'festive-gradient';
 
 export type ProgressTickLabelMode = 'text' | 'text-image' | 'image';
 
@@ -74,6 +76,7 @@ export interface ProgressStyleConfig {
   tubeBgOpacity: number;
   fillMode: ProgressFillMode;
   fillColor: string;
+  christmasVariant?: ProgressChristmasVariant;
   gradientPresetId: string;
   gradientStartColor: string;
   gradientMidColor: string;

@@ -220,7 +220,15 @@ export const BirthdayControlPanel: React.FC<BirthdayControlPanelProps> = ({
                 }
               >
                 <div className="compact-card-title">
-                  <span className="color-dot" style={{ background: t.accentColor }} />
+                  <span
+                    className="color-dot"
+                    style={{
+                      background:
+                        t.id === 'christmas-classic'
+                          ? 'linear-gradient(135deg, #c82333 50%, #15803d 50%)'
+                          : t.accentColor
+                    }}
+                  />
                   <span>{t.name}</span>
                 </div>
               </button>

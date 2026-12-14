@@ -5,11 +5,14 @@ export interface KeyboardTheme {
   name: string;
   description: string;
   keyFillRgb: [number, number, number];
+  alternateKeyFillRgb?: [number, number, number];
+  okKeyFillRgb?: [number, number, number];
   keyTopHighlightAlpha: number;
   keySubtleBorderAlpha: number;
   textColor: string;
   defaultHighlightColor: string;
   defaultKeyOpacity: number;
+  festiveChristmas?: boolean;
 }
 
 export const KEYBOARD_THEMES: Record<ThemeId, KeyboardTheme> = {
@@ -45,6 +48,20 @@ export const KEYBOARD_THEMES: Record<ThemeId, KeyboardTheme> = {
     textColor: '#F8FAFC',
     defaultHighlightColor: '#FF4FD8',
     defaultKeyOpacity: 0.82
+  },
+  'christmas-festive': {
+    id: 'christmas-festive',
+    name: '圣诞欢庆',
+    description: '红绿金经典圣诞配色，自带顶部积雪与雪花星光点击特效',
+    keyFillRgb: [194, 38, 46],
+    alternateKeyFillRgb: [22, 118, 62],
+    okKeyFillRgb: [202, 138, 4],
+    keyTopHighlightAlpha: 0.18,
+    keySubtleBorderAlpha: 0.45,
+    textColor: '#FFFFFF',
+    defaultHighlightColor: '#FDE047',
+    defaultKeyOpacity: 0.90,
+    festiveChristmas: true
   }
 };
 

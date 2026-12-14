@@ -1,3 +1,9 @@
+import {
+  drawFourPointSparkle,
+  drawHollyCluster,
+  drawSantaHat,
+  drawSnowCap
+} from '../christmasDecor.ts';
 import { FONT_OPTIONS, FRAME_HEIGHT, FRAME_WIDTH } from '../renderer.ts';
 import { applyBirthdayAction, formatFieldValue, getVisibleFields } from './birthdayDsl.ts';
 import type {
@@ -54,6 +60,14 @@ export const BIRTHDAY_COLOR_THEMES: BirthdayColorTheme[] = [
     accentColor: '#262B3A',
     barBgColor: '#F8FAFC',
     textColor: '#0F172A',
+    symbolColor: '#FFFFFF'
+  },
+  {
+    id: 'christmas-classic',
+    name: '圣诞红绿',
+    accentColor: '#C82333',
+    barBgColor: '#FFFDF7',
+    textColor: '#14532D',
     symbolColor: '#FFFFFF'
   }
 ];
@@ -348,27 +362,34 @@ export function renderBirthdayFrame(
   const p = Math.max(0, Math.min(1, state.collapseProgress));
   const capVisibleFactor = 1 - p;
 
+  const isChristmas = style.colorThemeId === 'christmas-classic';
+  const christmasGreen = '#15803D';
+
   // 1. Draw top (+) and bottom (-) scalloped caps BEHIND the white center bar
   if (capVisibleFactor > 0.005) {
     const currentCapH = geometry.capHeight * capVisibleFactor;
     const capAlpha = Math.max(0, 1 - Math.max(0, p - 0.72) / 0.28);
     const symbolAlpha = Math.max(0, 1 - p * 1.6);
 
-    for (const col of geometry.columns) {
+    geometry.columns.forEach((col, colIdx) => {
       const isPlusActive = state.activeStep?.action === col.plusAction;
       const isMinusActive = state.activeStep?.action === col.minusAction;
       const plusPress = isPlusActive && state.activeStep ? pressPulse(state.activeStep.progress) : 0;
       const minusPress = isMinusActive && state.activeStep ? pressPulse(state.activeStep.progress) : 0;
+      const topAccent = isChristmas && colIdx % 2 === 1 ? christmasGreen : style.accentColor;
+      const bottomAccent = isChristmas && colIdx % 2 === 0 ? christmasGreen : style.accentColor;
+      const topCapY = geometry.barBounds.y - currentCapH;
+      const topCapR = Math.min(geometry.capRadius, currentCapH);
 
       // Top (+) cap
       drawCap(ctx, {
         x: col.plusRect.x,
-        y: geometry.barBounds.y - currentCapH,
+        y: topCapY,
         width: col.plusRect.width,
         height: currentCapH + 2,
-        radius: Math.min(geometry.capRadius, currentCapH),
+        radius: topCapR,
         side: 'top',
-        accentColor: style.accentColor,
+        accentColor: topAccent,
         symbolColor: style.symbolColor,
         capAlpha,
         symbolAlpha,
@@ -376,22 +397,37 @@ export function renderBirthdayFrame(
         scale: style.scale
       });
 
+      if (isChristmas && capAlpha > 0.05) {
+        ctx.save();
+        ctx.globalAlpha *= capAlpha;
+        drawSnowCap(
+          ctx,
+          col.plusRect.x + 2 * style.scale,
+          topCapY,
+          col.plusRect.width - 4 * style.scale,
+          Math.max(10, currentCapH * 0.22),
+          topCapR,
+          style.scale
+        );
+        ctx.restore();
+      }
+
       // Bottom (-) cap
       drawCap(ctx, {
         x: col.minusRect.x,
         y: geometry.barBounds.y + geometry.barBounds.height - 2,
         width: col.minusRect.width,
         height: currentCapH + 2,
-        radius: Math.min(geometry.capRadius, currentCapH),
+        radius: topCapR,
         side: 'bottom',
-        accentColor: style.accentColor,
+        accentColor: bottomAccent,
         symbolColor: style.symbolColor,
         capAlpha,
         symbolAlpha,
         pressAmount: minusPress,
         scale: style.scale
       });
-    }
+    });
   }
 
   // 2. Draw center white band (drawn OVER the caps so caps retract cleanly behind it,
@@ -416,8 +452,15 @@ export function renderBirthdayFrame(
   ctx.fill();
   ctx.restore();
 
-  // Subtle inner edge sheen on collapsed pill
-  if (p > 0.2) {
+  // Subtle inner edge sheen on collapsed pill (or warm gold trim for Christmas theme)
+  if (isChristmas) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 158, 11, 0.78)';
+    ctx.lineWidth = Math.max(2, 2.8 * style.scale);
+    roundedRectPath(ctx, barX + 1.5, barY + 1.5, barW - 3, barH - 3, Math.max(0, currentBarRadius - 1.5));
+    ctx.stroke();
+    ctx.restore();
+  } else if (p > 0.2) {
     ctx.save();
     ctx.strokeStyle = `rgba(0, 0, 0, ${0.06 * p})`;
     ctx.lineWidth = Math.max(1.5, 2 * style.scale);
@@ -482,6 +525,11 @@ export function renderBirthdayFrame(
     ctx.restore();
   }
 
+  // Festive holly berry badge on the top-left corner of the date bar
+  if (isChristmas) {
+    drawHollyCluster(ctx, barX + 12 * style.scale, barY + 6 * style.scale, 0.85 * style.scale, -0.15);
+  }
+
   // 4. Draw bottom OK button (when enabled and not fully faded out)
   if (style.showOkButton) {
     const okAlpha = Math.max(0, 1 - p * 1.45);
@@ -544,6 +592,18 @@ export function renderBirthdayFrame(
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(okText, cx, cy + fontSize * 0.03);
+
+      if (isChristmas) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.lineWidth = Math.max(2, 3 * style.scale);
+        roundedRectPath(ctx, ok.x + 1.5, ok.y + 1.5, ok.width - 3, ok.height - 3, Math.max(2, ok.radius - 1.5));
+        ctx.stroke();
+        ctx.restore();
+
+        drawSantaHat(ctx, ok.x + 28 * style.scale, ok.y + 6 * style.scale, 64 * style.scale, -0.34);
+        drawFourPointSparkle(ctx, ok.x + ok.width - 28 * style.scale, ok.y + 24 * style.scale, 10 * style.scale, '#FDE047', 0.95);
+      }
 
       ctx.restore();
     }

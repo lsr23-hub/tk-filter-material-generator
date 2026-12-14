@@ -57,6 +57,20 @@ export const BUILT_IN_PROGRESS_PRESETS: ProgressPreset[] = [
     },
     sfx: { enabled: true, presetId: 'rise-sweep', volume: 0.75 },
     sequenceText: 'to92:2'
+  },
+  {
+    id: 'prog-builtin-christmas',
+    name: '圣诞拐杖糖 · 装饰挂球',
+    builtIn: true,
+    style: {
+      ...DEFAULT_PROGRESS_STYLE_CONFIG,
+      fillMode: 'christmas',
+      christmasVariant: 'candy-cane',
+      showBulbHead: true,
+      showPercentReadout: true
+    },
+    sfx: { enabled: true, presetId: 'tick-climb', volume: 0.8 },
+    sequenceText: 'to88:1.4;pause0.2;to74:0.65'
   }
 ];
 

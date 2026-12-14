@@ -58,7 +58,7 @@ export interface DslParseResult {
   normalizedText: string;
 }
 
-export type ThemeId = 'tiktok-dark-glow' | 'frost-glass' | 'neon-cyber';
+export type ThemeId = 'tiktok-dark-glow' | 'frost-glass' | 'neon-cyber' | 'christmas-festive';
 
 export type EffectStyleId = 'enhanced-glow-press' | 'minimal-highlight' | 'glow-ripple';
 
@@ -148,6 +148,7 @@ export interface UserPreset {
 export interface ComputedKeyRect {
   def: KeyDef;
   rowIndex: number;
+  colIndex?: number;
   x: number;
   y: number;
   width: number;

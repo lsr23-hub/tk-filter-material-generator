@@ -60,6 +60,20 @@ export const BUILT_IN_PRESETS: UserPreset[] = [
       glowIntensity: 1.1
     },
     sfx: { enabled: true, presetId: 'soft-tap', volume: 0.72 }
+  },
+  {
+    id: 'builtin-christmas-festive',
+    name: '圣诞欢庆 · 雪花星光',
+    builtIn: true,
+    style: {
+      ...DEFAULT_STYLE_CONFIG,
+      themeId: 'christmas-festive',
+      effectStyleId: 'enhanced-glow-press',
+      highlightColor: '#FDE047',
+      keyOpacity: 0.90,
+      glowIntensity: 1.35
+    },
+    sfx: { enabled: true, presetId: 'bubble', volume: 0.8 }
   }
 ];
 
