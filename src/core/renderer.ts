@@ -333,14 +333,18 @@ function drawInputBox(
   ctx.moveTo(box.x, lineY);
   ctx.lineTo(box.x + box.width, lineY);
   ctx.stroke();
+  ctx.restore();
 
   if (style.themeId === 'christmas-festive') {
     const endColor = hasActiveKey ? style.highlightColor : '#FFFFFF';
     const endR = (hasActiveKey ? 10 : 8) * style.scale;
-    drawSnowflake(ctx, box.x - 14 * style.scale, lineY, endR, endColor, 0.92, 0.2);
-    drawSnowflake(ctx, box.x + box.width + 14 * style.scale, lineY, endR, endColor, 0.92, -0.2);
+    ctx.save();
+    ctx.shadowColor = hasActiveKey ? style.highlightColor : 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = (hasActiveKey ? 6 : 4) * style.scale;
+    drawSnowflake(ctx, box.x - 14 * style.scale, lineY, endR, endColor, 0.95, 0.2);
+    drawSnowflake(ctx, box.x + box.width + 14 * style.scale, lineY, endR, endColor, 0.95, -0.2);
+    ctx.restore();
   }
-  ctx.restore();
 
   // 2. Centered floating letters with soft dark shadow + faint halo for bright-background legibility
   if (text.length > 0) {

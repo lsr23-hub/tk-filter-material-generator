@@ -144,6 +144,7 @@ function buildFfmpegArgs({ width, height, fps, format, wavPath, outPath }) {
 
   if (format === 'mov-alpha') {
     args.push(
+      '-vf', 'premultiply=inplace=1',
       '-c:v', 'prores_ks',
       '-profile:v', '4444',
       '-pix_fmt', 'yuva444p10le',
